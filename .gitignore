@@ -1,0 +1,54 @@
+.env
+.env.local
+.env.example
+# === Environment Files (Secrets) ===
+# Ignore environment files, but NOT the example file.
+.env
+.env.*
+!.env.example
+
+# === Flutter ===
+# General
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.dart_tool/
+build/
+ios/Pods/
+ios/Flutter/App.framework
+ios/Flutter/engine
+ios/Flutter/flutter_assets
+ios/Runner/GeneratedPluginRegistrant.h
+ios/Runner/GeneratedPluginRegistrant.m
+
+# Android
+android/app/src/main/assets/flutter_assets/
+android/key.properties
+android/local.properties
+android/.gradle/
+android/gradle/
+android/gradlew
+android/gradlew.bat
+
+# === Python ===
+# General
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+pip-wheel-metadata/
+
+# === Docker ===
+# Ignore the local database data volume
+postgres_data/
+
+# === IDE Files ===
+# VS Code
+.vscode/
+# Android Studio / IntelliJ
+.idea/
+*.iml

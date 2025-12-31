@@ -1,0 +1,83 @@
+# ============================================
+# Docker Compose - AppFirst Backend
+# ============================================
+# Orquesta el backend FastAPI y PostgreSQL
+#
+# Uso:
+#   Iniciar:    docker-compose up -d
+#   Ver logs:   docker-compose logs -f
+#   Detener:    docker-compose down
+#   Rebuild:    docker-compose up -d --build
+
+version: '3.8'
+
+services:
+  # ==========================================
+  # Base de Datos PostgreSQL
+  # ==========================================
+  db:
+    image: postgres:15-alpine
+    container_name: appfirst_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-appfirst_secure_2024}
+      POSTGRES_DB: ${DB_NAME:-appfirst_db}
+    volumes:
+      # Persistencia de datos
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      # Exponer para herramientas externas (DBeaver, pgAdmin)
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-appfirst_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - appfirst_network
+
+  # ==========================================
+  # Backend FastAPI
+  # ==========================================
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: appfirst_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Construir DATABASE_URL desde variables individuales
+      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-appfirst_secure_2024}@db:5432/${DB_NAME:-appfirst_db}
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+      - ALGORITHM=${ALGORITHM:-HS256}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      - REFRESH_TOKEN_EXPIRE_DAYS=${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      - DEBUG=${DEBUG:-True}
+      - API_V1_PREFIX=${API_V1_PREFIX:-/api/v1}
+      - PROJECT_NAME=${PROJECT_NAME:-AppFirst API}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # Montar código para hot-reload en desarrollo
+      - .:/app
+    networks:
+      - appfirst_network
+
+# ==========================================
+# Volúmenes persistentes
+# ==========================================
+volumes:
+  postgres_data:
+    name: appfirst_postgres_data
+
+# ==========================================
+# Red interna
+# ==========================================
+networks:
+  appfirst_network:
+    name: appfirst_network
+    driver: bridge
